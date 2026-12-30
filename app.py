@@ -40,7 +40,7 @@ def load_other_artifact(path):
             return json.load(f)
     return None
 
-MODEL_PATH = '/Users/veeshal/A-Hybrid-CNN-LSTM-Approach-for-Intelligent-Cyber-Intrusion-Detection-System/cnnlstm_dos_model_best.keras' # Use the path from ModelCheckpoint
+MODEL_PATH = 'cnnlstm_dos_model_best.keras'
 SCALER_PATH = 'scaler_dos.pkl'
 OHE_PATH = 'ohe_dos.pkl'
 RFE_FEATURES_PATH = 'rfe_selected_feature_names_dos.json'

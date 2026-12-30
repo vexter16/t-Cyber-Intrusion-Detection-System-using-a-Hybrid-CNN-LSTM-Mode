@@ -1,88 +1,61 @@
-
 # Intelligent Cyber Intrusion Detection System using Hybrid CNN-LSTM
 
+An end-to-end Network Intrusion Detection System (NIDS) combining **1D Convolutional Neural Networks (CNN)** for spatial feature extraction and **Long Short-Term Memory (LSTM)** networks for sequential pattern modeling to detect Denial of Service (DoS) attacks on the **NSL-KDD** benchmark, paired with an interactive **Streamlit + Plotly** threat-monitoring dashboard.
 
+---
 
-## 🚀 Project Overview
+## Verified Benchmark Results (`KDDTest+`, n = 17,170)
 
-This project implements an intelligent Network Intrusion Detection System (NIDS) leveraging a hybrid deep learning model. The system combines Convolutional Neural Networks (CNNs) for spatial feature extraction and Long Short-Term Memory (LSTM) networks for capturing temporal dependencies in network traffic data. The primary goal is to accurately detect Denial of Service (DoS) attacks, distinguishing them from normal network activity.
+Trained on `KDDTrain+` (113,269 Normal/DoS records after filtering) with **One-Hot Encoding (`122` features) → Recursive Feature Elimination (`13` selected features)** and evaluated strictly on the held-out `KDDTest+` split:
 
-The system is trained and evaluated on the KDD Cup '99 dataset (specifically, KDDTrain+ and KDDTest+). To showcase its capabilities, an interactive web-based dashboard built with Streamlit is included, allowing users to upload KDD-like network data, receive predictions, and visualize simulated real-time threat analytics.
+| Class | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| **Normal (0)** | 0.89 | 0.99 | **0.94** | 9,711 |
+| **DoS Attack (1)** | **0.99** | 0.84 | **0.91** | 7,459 |
+| **Overall / Macro Avg** | **0.94** | **0.92** | **0.92** | **17,170** |
 
-## ✨ Key Features
+- **Held-Out Test Accuracy:** **93.0%** (`KDDTest+`)
+- **Feature Reduction:** `122 → 13` features via RFE (`src_bytes`, `dst_bytes`, `wrong_fragment`, `num_compromised`, `same_srv_rate`, `diff_srv_rate`, `dst_host_count`, `dst_host_srv_count`, `dst_host_serror_rate`, `dst_host_srv_serror_rate`, `service_ecr_i`, `flag_RSTR`, `flag_S0`)
 
-*   **Hybrid Deep Learning Model:** CNN-LSTM architecture for robust pattern recognition.
-*   **DoS Attack Detection:** Specialized in identifying Denial of Service attacks.
-*   **KDD Dataset:** Utilizes the widely recognized KDDTrain+ and KDDTest+ datasets.
-*   **Comprehensive Preprocessing:** Includes One-Hot Encoding, Standardization, and Recursive Feature Elimination (RFE).
-*   **Interactive Dashboard:** Built with Streamlit for:
-    *   Uploading KDD-like CSV data.
-    *   Simulated real-time processing of data in chunks.
-    *   Dynamic visualization of predictions, attack ratios, and traffic patterns.
-    *   Downloadable prediction logs.
-*   **Modular Code:** Separated scripts for model training/artifact generation and the Streamlit dashboard application.
+---
 
+## Key Features
 
-## 🛠️ Technologies & Libraries Used
+- **Hybrid CNN-LSTM Architecture:** Extracts local feature interactions with Conv1D layers and models temporal/sequential dependencies with LSTM layers (`cnnlstm_dos_model_best.keras`).
+- **Leakage-Free Preprocessing Artifacts:** Serialized `OneHotEncoder` (`ohe_dos.pkl`), `StandardScaler` (`scaler_dos.pkl`), and RFE feature schemas (`*.json`) for reproducible inference.
+- **Interactive Threat Dashboard (`app.py`):** Upload NSL-KDD traffic CSVs (sample provided in `streamlit_test_input_features_only.csv`), simulate real-time chunked traffic ingestion, visualize attack ratios and timelines in Plotly, and export prediction logs.
 
-*   **Python 3.x**
-*   **Core Libraries:**
-    *   TensorFlow & Keras: For building and training the CNN-LSTM model.
-    *   Scikit-learn: For data preprocessing (LabelEncoder, OneHotEncoder, StandardScaler), feature selection (RFE), and evaluation metrics.
-    *   Pandas: For data manipulation and analysis.
-    *   NumPy: For numerical operations.
-*   **Dashboard:**
-    *   Streamlit: For creating the interactive web application.
-    *   Plotly: For generating interactive charts and gauges.
-*   **Utilities:**
-    *   Joblib: For saving/loading Scikit-learn objects (scaler, OHE).
-    *   JSON: For saving/loading feature lists and configurations.
+---
 
-## ⚙️ Setup and Installation
+## Tech Stack
 
-1.  **Clone the Repository:**
-    ```bash
-    git clone https://github.com/vexter16/t-Cyber-Intrusion-Detection-System-using-a-Hybrid-CNN-LSTM-Mode.git
-    cd t-Cyber-Intrusion-Detection-System-using-a-Hybrid-CNN-LSTM-Mode
-    ```
+- **Deep Learning & ML:** TensorFlow / Keras, Scikit-Learn, Pandas, NumPy, Joblib
+- **Dashboard & Visualization:** Streamlit, Plotly
 
-2.  **Create a Virtual Environment (Recommended):**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows: venv\Scripts\activate
-    ```
+---
 
-3.  **Install Dependencies:**
-   Install all the necessary Dependencies
+## Setup & Usage
 
-4.  **Download KDD Dataset (if not included):**
-    This project uses the KDDTrain+ and KDDTest+ datasets. You can typically find them by searching for "NSL-KDD dataset download."
-    *   Place `KDDTrain+.txt` and `KDDTest+.txt` in a designated directory (e.g., a `dataset/` folder or update paths in the training script).
-    *   The project uses `KDDTrain+.txt` for model training and `KDDTest+.txt` for evaluation/dashboard testing.
+### 1. Clone & Install Dependencies
 
-5.  **Generate Model Artifacts:**
-    *   Run the training script:
-        ```bash
-        
-         training.ipynb
-        # If it's a Jupyter Notebook, open and run all cells.
-        ```
-    *   This will train the model and save the necessary `.keras`, `.pkl`, and `.json` files 
+```bash
+git clone https://github.com/vexter16/t-Cyber-Intrusion-Detection-System-using-a-Hybrid-CNN-LSTM-Mode.git
+cd t-Cyber-Intrusion-Detection-System-using-a-Hybrid-CNN-LSTM-Mode
 
-## 🚀 Running the Application
+python3 -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-1.  **Ensure Artifacts are Present:** Verify that all required model artifacts  have been generated by the training script and are accessible to `app.py`. Update paths in `app.py` if needed.
+### 2. Run the Streamlit Dashboard (Pre-trained Artifacts Included)
 
-2.  **Run the Streamlit Dashboard:**
-    Navigate to the directory containing `app.py` (e.g., `src/`) and run:
-    ```bash
-    streamlit run app.py
-    ```
-    The application will open in your default web browser.
+```bash
+streamlit run app.py
+```
 
-3.  **Using the Dashboard:**
-    *   Upload a KDD-like CSV file using the sidebar. A sample input file (`sample_kdd_test_input.csv`) might be provided in the `data/` directory. The CSV should ideally be headerless and contain 41 features.
-    *   Adjust "Data Chunk Size" and "Refresh Interval" for the simulation.
-    *   Click "Start/Resume Simulation" to begin processing the data.
-    *   Observe the dynamic metrics, charts, and prediction log.
+Upload `streamlit_test_input_features_only.csv` in the sidebar, configure chunk size and refresh interval, and start the live traffic simulation.
 
+### 3. Retrain from Scratch (Optional)
+
+1. Download the **NSL-KDD** dataset (`KDDTrain+.txt` and `KDDTest+.txt`) and place both files in `data/`.
+2. Open and run `training.ipynb` to regenerate `cnnlstm_dos_model_best.keras`, `scaler_dos.pkl`, `ohe_dos.pkl`, and feature JSON schemas.
